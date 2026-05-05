@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus on Tanzania | Visual Storytelling</title>
+    <style>
+      :root {
+        --primary-color: #ffffff;
+        --bg-color: #0a0a0a;
+        --accent-color: #3498db;
+        --text-muted: #a0a0a0;
+        --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg-color);
+        color: white;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      /* HERO SECTION */
+      .hero {
+        height: 100vh;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("background.jpg") center/cover no-repeat;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 0 20px;
+      }
+
+      .hero-content {
+        max-width: 900px;
+        animation: fadeInUp 1.5s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* BIGGER LOGO */
+      .hero-logo {
+        width: clamp(120px, 40vw, 220px); /* Significantly increased size */
+        height: auto;
+        margin-bottom: 30px;
+        filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.1));
+      }
+
+      .hero h1 {
+        font-size: clamp(2.5rem, 10vw, 5rem);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+
+      .hero p {
+        font-size: clamp(0.9rem, 4vw, 1.1rem);
+        color: var(--text-muted);
+        margin-bottom: 35px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .hero a {
+        display: inline-block;
+        padding: 18px 45px;
+        background: var(--primary-color);
+        color: black;
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: bold;
+        transition: var(--transition);
+        text-transform: uppercase;
+        font-size: 1rem;
+      }
+
+      .hero a:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(255, 255, 255, 0.2);
+      }
+
+      /* ABOUT SECTION */
+      .about-section {
+        padding: 100px 20px;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .about-section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .about-section h2::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 25%;
+        width: 50%;
+        height: 2px;
+        background: var(--accent-color);
+      }
+
+      .about-content {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        line-height: 1.8;
+      }
+
+      /* GALLERY GRID - FULL COLOR */
+      .gallery {
+        padding: 40px 10px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 15px;
+        max-width: 1600px;
+        margin: 0 auto;
+      }
+
+      .img-container {
+        overflow: hidden;
+        background: #111;
+        aspect-ratio: 4/5;
+        border-radius: 4px;
+      }
+
+      .gallery img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+        opacity: 0;
+        transform: scale(1.05);
+        transition:
+          opacity 0.8s ease,
+          transform 0.8s ease;
+        /* Grayscale filter removed for natural colors */
+        filter: none;
+      }
+
+      .gallery img.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .gallery img:hover {
+        transform: scale(1.03);
+      }
+
+      /* LIGHTBOX */
+      .lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.98);
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        backdrop-filter: blur(15px);
+      }
+
+      .lightbox-content {
+        position: relative;
+        width: 95%;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .lightbox img {
+        max-width: 100%;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 4px;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+      }
+
+      .nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        color: white;
+        border: none;
+        font-size: 4rem;
+        cursor: pointer;
+        padding: 20px;
+        z-index: 2100;
+        opacity: 0.4;
+        transition: 0.3s;
+      }
+
+      .nav-btn:hover {
+        opacity: 1;
+      }
+      .prev {
+        left: 10px;
+      }
+      .next {
+        right: 10px;
+      }
+
+      .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 3rem;
+        cursor: pointer;
+        z-index: 2100;
+        color: white;
+      }
+
+      /* LOADER */
+      .loader {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top: 3px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        position: absolute;
+      }
+
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      footer {
+        padding: 80px 20px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        border-top: 1px solid #1a1a1a;
+      }
+
+      @media (max-width: 768px) {
+        .gallery {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        .nav-btn {
+          display: none;
+        }
+        .hero-logo {
+          width: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <div class="hero-content">
+        <img
+          src="images/img/ChatGPT Image Feb 17, 2026, 02_28_07 PM.png"
+          alt="Focus on Tanzania Logo"
+          class="hero-logo"
+          onerror="this.style.display = 'none'"
+        />
+        <h1>FOCUS ON TANZANIA</h1>
+        <p>Capturing Essence • Empowering Communities</p>
+        <a href="#about">Learn Our Mission</a>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <h2>Beyond the Lens</h2>
+      <div class="about-content">
+        <p>
+          <strong>Focus on Tanzania</strong> is a visual storytelling platform
+          dedicated to showcasing the vibrant soul and profound challenges of
+          local communities. Our mission is to act as a catalyst for change.
+        </p>
+        <br />
+        <p>
+          Through high-impact photography, we document essential humanitarian
+          work: from supporting underprivileged children and families to
+          promoting community-driven environmental restoration. Every image
+          serves as a voice for those who need it most, bridging the gap between
+          local resilience and global support.
+        </p>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery"></section>
+
+    <div class="lightbox" id="lightbox">
+      <span class="close" id="closeBtn">&times;</span>
+      <div class="loader" id="loader"></div>
+
+      <div class="lightbox-content">
+        <button class="nav-btn prev" id="prevBtn">&lsaquo;</button>
+        <img id="lightbox-img" src="" alt="FocusTZ HD" />
+        <button class="nav-btn next" id="nextBtn">&rsaquo;</button>
+
+        <div style="margin-top: 25px">
+          <a
+            id="download-link"
+            href="#"
+            style="
+              display: inline-block;
+              padding: 12px 25px;
+              background: rgba(255, 255, 255, 1);
+              color: black;
+              text-decoration: none;
+              border-radius: 4px;
+              font-weight: bold;
+              font-size: 0.85rem;
+            "
+            download
+            >Download HD</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p id="footer-text"></p>
+    </footer>
+
+    <script>
+      const gallery = document.getElementById("gallery");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const downloadLink = document.getElementById("download-link");
+      const loader = document.getElementById("loader");
+      const totalImages = 29;
+      let currentIndex = 1;
+
+      // Gallery Generation
+      for (let i = 1; i <= totalImages; i++) {
+        const container = document.createElement("div");
+        container.className = "img-container";
+
+        const img = document.createElement("img");
+        img.dataset.src = `images/thumb/FocusTZ_${i}.jpg`;
+        img.src =
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+        img.alt = `Focus on Tanzania - Story ${i}`;
+        img.loading = "lazy";
+
+        img.onclick = () => openLightbox(i);
+
+        container.appendChild(img);
+        gallery.appendChild(container);
+      }
+
+      // Smooth Fade-in Observer
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const img = entry.target;
+              img.src = img.dataset.src;
+              img.onload = () => img.classList.add("visible");
+              observer.unobserve(img);
+            }
+          });
+        },
+        { rootMargin: "300px" },
+      );
+
+      document
+        .querySelectorAll(".gallery img")
+        .forEach((img) => observer.observe(img));
+
+      function openLightbox(index) {
+        currentIndex = index;
+        lightbox.style.display = "flex";
+        document.body.style.overflow = "hidden";
+        loadHDImage(index);
+      }
+
+      function loadHDImage(index) {
+        loader.style.display = "block";
+        lightboxImg.style.opacity = "0";
+
+        const hdSrc = `images/hd/FocusTZ_${index}.jpg`;
+        const tempImg = new Image();
+        tempImg.src = hdSrc;
+
+        tempImg.onload = () => {
+          lightboxImg.src = hdSrc;
+          downloadLink.href = hdSrc;
+          loader.style.display = "none";
+          lightboxImg.style.opacity = "1";
+
+          // Background preload next
+          const nextIdx = (currentIndex % totalImages) + 1;
+          new Image().src = `images/hd/FocusTZ_${nextIdx}.jpg`;
+        };
+      }
+
+      function closeLightbox() {
+        lightbox.style.display = "none";
+        document.body.style.overflow = "auto";
+      }
+
+      const nextImg = () => {
+        currentIndex = (currentIndex % totalImages) + 1;
+        loadHDImage(currentIndex);
+      };
+
+      const prevImg = () => {
+        currentIndex = currentIndex === 1 ? totalImages : currentIndex - 1;
+        loadHDImage(currentIndex);
+      };
+
+      document.getElementById("closeBtn").onclick = closeLightbox;
+      document.getElementById("nextBtn").onclick = (e) => {
+        e.stopPropagation();
+        nextImg();
+      };
+      document.getElementById("prevBtn").onclick = (e) => {
+        e.stopPropagation();
+        prevImg();
+      };
+      lightbox.onclick = (e) => {
+        if (e.target === lightbox) closeLightbox();
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if (lightbox.style.display === "flex") {
+          if (e.key === "ArrowRight") nextImg();
+          if (e.key === "ArrowLeft") prevImg();
+          if (e.key === "Escape") closeLightbox();
+        }
+      });
+
+      document.getElementById("footer-text").innerHTML =
+        `&copy; ${new Date().getFullYear()} Focus on Tanzania | Built by Alfred`;
+    </script>
+  </body>
+</html>
